@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI — My Notes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/notes.css" />
+
+  <!-- PDF se text nikalne k liye library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Image (photo) se text nikalne k liye OCR library -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Word (.docx) se text nikalne k liye library -->
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.7.0/mammoth.browser.min.js"></script>
+  <!-- PowerPoint (.pptx) files zip format mein hoti hain, unhe khol k slides padhne k liye -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+  <!-- Top navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">StudyMate <span class="highlight">AI</span></div>
+    <div class="nav-right">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="groups.html" class="nav-link">Group Chat</a>
+      <span id="user-email"></span>
+      <button id="logout-btn" class="nav-btn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="notes-layout">
+
+    <!-- LEFT: note editor + saved notes list -->
+    <div class="left-col">
+      <div class="panel">
+        <h3>📝 New Note</h3>
+        <input type="text" id="note-title" placeholder="Note title (e.g. Chapter 3 - Photosynthesis)" />
+
+        <div class="upload-box">
+          <label for="file-upload" class="upload-label">📎 PDF, Word, PowerPoint ya Image upload karo (optional)</label>
+          <input type="file" id="file-upload" accept=".pdf,.docx,.pptx,image/png,image/jpeg,image/jpg" />
+          <p id="upload-status" class="status-text"></p>
+        </div>
+
+        <textarea id="note-text" rows="10" placeholder="Apna note yahan paste/type karo, ya upar file upload karo..."></textarea>
+        <button id="save-note-btn" class="submit-btn">Save Note</button>
+        <p id="save-status" class="status-text"></p>
+      </div>
+
+      <div class="panel">
+        <h3>📚 My Saved Notes</h3>
+        <div id="notes-list" class="notes-list">
+          <p class="empty-text">Koi note save nahi hua abhi tak.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: AI actions + results -->
+    <div class="right-col">
+      <div class="panel">
+        <h3 id="active-note-title">Koi note select karo ya naya save karo</h3>
+
+        <div id="note-content-box" class="note-content-box hidden">
+          <p id="note-content-text"></p>
+        </div>
+
+        <div class="ai-actions">
+          <button id="simplify-btn" class="ai-btn" disabled>✨ Simplify Notes</button>
+        </div>
+
+        <div class="quiz-type-selector">
+          <span class="quiz-type-label">Quiz Type:</span>
+          <label><input type="radio" name="quiz-type" value="mcq" checked /> MCQs (10 Questions)</label>
+          <label><input type="radio" name="quiz-type" value="short" /> Short Questions (5 Questions)</label>
+        </div>
+        <button id="quiz-btn" class="ai-btn full-width" disabled>🧠 Generate Quiz</button>
+
+        <div id="ai-loading" class="loading-text hidden">AI soch raha hai...</div>
+
+        <!-- Simplified result -->
+        <div id="simplified-result" class="result-box hidden">
+          <h4>✨ Easy Wording</h4>
+          <p id="simplified-text"></p>
+          <button id="save-simplified-btn" class="submit-btn">💾 Naye Note k Tor Pe Save Karo</button>
+          <p id="save-simplified-status" class="status-text"></p>
+        </div>
+
+        <!-- Quiz result -->
+        <div id="quiz-result" class="result-box hidden">
+          <h4>🧠 Quiz</h4>
+          <div id="quiz-container"></div>
+          <button id="check-quiz-btn" class="submit-btn hidden">Check My Answers</button>
+          <p id="quiz-score" class="status-text"></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/notes.js"></script>
+</body>
+</html>

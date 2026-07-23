@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StudyMate AI — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #232141; color: #FBF7EE;
+      font-family: 'Inter', sans-serif; text-align: center;
+    }
+    h1 { font-family: 'Fraunces', serif; font-size: 32px; }
+    p { color: #D8D4E8; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>🎉 Welcome to your Dashboard!</h1>
+    <p id="welcome-text">Login/Signup kaam kar raha hai.</p>
+    <p><a href="notes.html" style="color:#E7A93B; font-weight:600;">📝 Go to My Notes →</a></p>
+    <p><a href="groups.html" style="color:#E7A93B; font-weight:600;">👥 Go to Group Chat →</a></p>
+  </div>
+
+  <script type="module">
+    import { auth } from "./js/firebase-config.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Ye check karta hai k koi logged in hai ya nahi
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("welcome-text").textContent =
+          "Logged in as: " + user.email;
+      } else {
+        // Agar koi logged in nahi hai to wapas login page pe bhej do
+        window.location.href = "index.html";
+      }
+    });
+  </script>
+</body>
+</html>

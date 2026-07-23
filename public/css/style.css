@@ -1,0 +1,213 @@
+/* ============================================
+   DESIGN TOKENS — StudyMate AI
+   Theme: "Notebook & Highlighter"
+   ============================================ */
+:root {
+  --ink-navy: #232141;      /* deep notebook-cover navy */
+  --paper: #FBF7EE;         /* warm paper cream */
+  --paper-line: #E4DCC9;    /* faint ruled-line color */
+  --marker-amber: #E7A93B;  /* highlighter accent */
+  --marker-teal: #3E8C7A;   /* secondary accent (success/links) */
+  --ink-text: #2B2A3D;      /* body text on paper */
+  --error-red: #C24545;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  color: var(--ink-text);
+  background: var(--ink-navy);
+}
+
+.page {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== LEFT BRANDING PANEL ===== */
+.brand-panel {
+  flex: 1;
+  background: var(--ink-navy);
+  color: var(--paper);
+  padding: 64px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* subtle notebook spiral-holes down the right edge of this panel */
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 2px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 22px,
+    rgba(251,247,238,0.25) 22px, rgba(251,247,238,0.25) 24px
+  );
+}
+
+.brand-mark {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  background: var(--marker-amber);
+  color: var(--ink-navy);
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px;
+}
+
+.brand-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 44px;
+  margin: 0 0 16px 0;
+  line-height: 1.15;
+}
+
+.brand-title .highlight {
+  font-style: italic;
+  color: var(--marker-amber);
+}
+
+.brand-tagline {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #D8D4E8;
+  max-width: 380px;
+  margin-bottom: 36px;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--paper);
+}
+
+/* ===== RIGHT AUTH PANEL ===== */
+.auth-panel {
+  flex: 1;
+  background: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 31px,
+    var(--paper-line) 31px, var(--paper-line) 32px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: #FFFFFF;
+  border: 1px solid var(--paper-line);
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 20px 40px rgba(35, 33, 65, 0.08);
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  background: #F2EEE3;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #8A8578;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab-btn.active {
+  background: var(--ink-navy);
+  color: var(--paper);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-form.hidden {
+  display: none;
+}
+
+.auth-form label {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 6px 0;
+  color: var(--ink-text);
+}
+
+.auth-form input {
+  padding: 12px 14px;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  background: var(--paper);
+  outline: none;
+}
+
+.auth-form input:focus {
+  border-color: var(--marker-amber);
+  box-shadow: 0 0 0 3px rgba(231, 169, 59, 0.25);
+}
+
+.submit-btn {
+  margin-top: 22px;
+  padding: 13px 0;
+  background: var(--marker-amber);
+  color: var(--ink-navy);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.submit-btn:hover { transform: translateY(-1px); }
+
+.error-box {
+  color: var(--error-red);
+  font-size: 13px;
+  min-height: 16px;
+  margin-bottom: 4px;
+}
+
+/* ===== RESPONSIVE (mobile) ===== */
+@media (max-width: 800px) {
+  .page { flex-direction: column; }
+  .brand-panel { padding: 40px 28px; }
+  .brand-title { font-size: 34px; }
+  .brand-panel::after { display: none; }
+}
