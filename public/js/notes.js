@@ -27,7 +27,7 @@ import {
 // Backend server ka address
 // ⚠️ DEPLOY karte waqt is line ko apne Render URL se replace karna:
 // const BACKEND_URL = "https://tumhara-app-name.onrender.com";
-const BACKEND_URL = "studymate-ai-production-fc84.up.railway.app";
+const BACKEND_URL = "https://studymate-ai-production-fc84.up.railway.app";
 
 // Is variable mein hum currently logged-in user ki id (uid) store karenge
 let currentUser = null;

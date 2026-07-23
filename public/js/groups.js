@@ -27,7 +27,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const BACKEND_URL = "studymate-ai-production-fc84.up.railway.app";
+const BACKEND_URL = "https://studymate-ai-production-fc84.up.railway.app";
 
 let currentUser = null;
 let currentUserName = ""; // ab ye asal "Full Name" hogi (signup wali), email nahi
