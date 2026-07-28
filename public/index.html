@@ -15,16 +15,26 @@
     <div class="brand-panel">
       <div class="brand-mark">SM</div>
       <h1 class="brand-title">StudyMate <span class="highlight">AI</span></h1>
-      <p class="brand-tagline">Apne notes upload karo, easy wording mein samjho,
-        quiz banwao, aur apne group k sath seekho.</p>
+      <p class="brand-tagline">Upload your notes, understand them in easy wording,
+        create quiz, and learn with your group.</p>
 
       <ul class="feature-list">
         <li>📄 Notes → Easy Wording</li>
-        <li>🧠 AI Se Quiz Generate</li>
-        <li>👤 Har Student Ki Alag Profile</li>
+        <li>🧠 Generate quiz with AI</li>
+        <li>👤 Make your own profile</li>
         <li>💬 Group Chat + Shared Notes</li>
       </ul>
+      <div class="brand-footer">
+  <p>Designed and Developed by <strong>Shahzaib Bajwa</strong></p>
+  <p class="footer-contact">
+    <a href="mailto:shahzaibbajwa1921@gmail.com">✉️ shahzaibbajwa1921@gmail.com</a>
+    &nbsp;    &nbsp;
+    <br/>
+    <a href="https://www.instagram.com/shahzaibbajwa1921/" target="_blank" rel="noopener noreferrer">📷 Instagram</a>
+  </p>
+</div>
     </div>
+    
 
     <!-- Right auth panel -->
     <div class="auth-panel">
@@ -46,6 +56,16 @@
           <input type="password" id="login-password" placeholder="••••••••" required />
 
           <button type="submit" class="submit-btn">Login</button>
+          <button type="button" id="forgot-password-link" class="link-btn">Forgot Password</button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM (hidden by default) -->
+        <form id="forgot-password-form" class="auth-form hidden">
+          <label>Email</label>
+          <input type="email" id="forgot-email" placeholder="you@example.com" required />
+          <p class="helper-text">We'll send you a password reset link via email.</p>
+          <button type="submit" class="submit-btn">Send Reset Link</button>
+          <button type="button" id="back-to-login-link" class="link-btn">← Back to Login</button>
         </form>
 
         <!-- SIGNUP FORM (hidden by default) -->

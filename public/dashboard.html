@@ -19,9 +19,12 @@
   <div>
     <h1>🎉 Welcome to your Dashboard!</h1>
     <p id="welcome-text">Login/Signup kaam kar raha hai.</p>
+    <p><a href="ai-chat.html" style="color:#E7A93B; font-weight:600;">🤖 Chat with AI →</a></p>
     <p><a href="notes.html" style="color:#E7A93B; font-weight:600;">📝 Go to My Notes →</a></p>
     <p><a href="groups.html" style="color:#E7A93B; font-weight:600;">👥 Go to Group Chat →</a></p>
+    <p style="opacity:0.7; font-size:14px;"></p>
   </div>
+  
 
   <script type="module">
     import { auth } from "./js/firebase-config.js";
@@ -30,6 +33,10 @@
     // Ye check karta hai k koi logged in hai ya nahi
     onAuthStateChanged(auth, (user) => {
       if (user) {
+        if (!user.emailVerified) {
+          window.location.href = "verify-email.html";
+          return;
+        }
         document.getElementById("welcome-text").textContent =
           "Logged in as: " + user.email;
       } else {

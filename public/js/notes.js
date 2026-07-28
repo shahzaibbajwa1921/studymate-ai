@@ -84,6 +84,11 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
 
+  if (!user.emailVerified) {
+    window.location.href = "verify-email.html";
+    return;
+  }
+
   currentUser = user;
   userEmailEl.textContent = user.email;
 
@@ -142,24 +147,24 @@ fileUploadInput.addEventListener("change", async (e) => {
     const fileName = file.name.toLowerCase();
 
     if (file.type === "application/pdf" || fileName.endsWith(".pdf")) {
-      uploadStatus.textContent = "📄 PDF se text nikal rahe hain...";
+      uploadStatus.textContent = "📄 Extracting text from PDF...";
       extractedText = await extractTextFromPDF(file);
     } else if (fileName.endsWith(".docx")) {
-      uploadStatus.textContent = "📃 Word document se text nikal rahe hain...";
+      uploadStatus.textContent = "📃 Extracting text from Word document...";
       extractedText = await extractTextFromDocx(file);
     } else if (fileName.endsWith(".pptx")) {
-      uploadStatus.textContent = "📊 PowerPoint slides se text nikal rahe hain...";
+      uploadStatus.textContent = "📊 Extracting text from PowerPoint slides...";
       extractedText = await extractTextFromPPTX(file);
     } else if (file.type.startsWith("image/")) {
-      uploadStatus.textContent = "🔍 Image se text pehchana ja raha hai (thora time lagega)...";
+      uploadStatus.textContent = "🔍 Recognizing text from the image (this may take a little time)...";
       extractedText = await extractTextFromImage(file);
     } else {
-      uploadStatus.textContent = "❌ Sirf PDF, Word (.docx), PowerPoint (.pptx) ya Image (jpg/png) files support hain.";
+      uploadStatus.textContent = "❌ Only PDF, Word (.docx), PowerPoint (.pptx), or Image (JPG/PNG) files are supported.";
       return;
     }
 
     if (!extractedText.trim()) {
-      uploadStatus.textContent = "⚠️ Is file se koi text nahi mila. Manually type kar lo.";
+      uploadStatus.textContent = "⚠️ No text was found in this file. Please type it manually.";
       return;
     }
 
@@ -168,7 +173,7 @@ fileUploadInput.addEventListener("change", async (e) => {
       ? noteTextInput.value + "\n\n" + extractedText
       : extractedText;
 
-    uploadStatus.textContent = "✅ Text nikal liya gaya! Neeche check kar lo, zarurat ho to edit kar lo.";
+    uploadStatus.textContent = "✅ Text extracted successfully! Check it below and edit if needed.";
   } catch (error) {
     console.error(error);
     uploadStatus.textContent = "❌ Error: " + error.message;
@@ -244,7 +249,7 @@ async function extractTextFromImage(file) {
       // Progress dikhana (0 se 1 tak) - taake student ko pata chale kaam ho raha hai
       if (info.status === "recognizing text") {
         const percent = Math.round(info.progress * 100);
-        uploadStatus.textContent = `🔍 Text pehchana ja raha hai... ${percent}%`;
+        uploadStatus.textContent = `🔍 Recognizing text... ${percent}%`;
       }
     },
   });
@@ -260,11 +265,11 @@ saveNoteBtn.addEventListener("click", async () => {
   const text = noteTextInput.value.trim();
 
   if (!title || !text) {
-    saveStatus.textContent = "Title aur note dono zaroori hain.";
+    saveStatus.textContent = "Both title and note are required.";
     return;
   }
 
-  saveStatus.textContent = "Save ho raha hai...";
+  saveStatus.textContent = "Saving...";
 
   try {
     // "notes" collection mein naya document add kar rahe hain
@@ -275,7 +280,7 @@ saveNoteBtn.addEventListener("click", async () => {
       createdAt: serverTimestamp(),
     });
 
-    saveStatus.textContent = "✅ Note save ho gaya!";
+    saveStatus.textContent = "✅ Note saved successfully!";
     noteTitleInput.value = "";
     noteTextInput.value = "";
 
@@ -290,7 +295,7 @@ saveNoteBtn.addEventListener("click", async () => {
 // ============================================
 function renderNotesList(docs) {
   if (docs.length === 0) {
-    notesListEl.innerHTML = `<p class="empty-text">Koi note save nahi hua abhi tak.</p>`;
+    notesListEl.innerHTML = `<p class="empty-text">No notes have been saved yet.</p>`;
     return;
   }
 
@@ -314,7 +319,7 @@ function renderNotesList(docs) {
         <div class="note-item-title">${escapeHtml(note.title)}</div>
         <div class="note-item-date">${dateText}</div>
       </div>
-      <button class="note-delete-btn" title="Note delete karo">🗑️</button>
+      <button class="note-delete-btn" title="Delete Note">🗑️</button>
     `;
 
     // Click karne pe is note ko "active" bana dena (AI actions k liye select karna)
@@ -328,7 +333,7 @@ function renderNotesList(docs) {
     deleteBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
 
-      const confirmDelete = confirm(`Kya tum "${note.title}" delete karna chahte ho? Ye wapas nahi ho sakta.`);
+      const confirmDelete = confirm(`Kya tum "${note.title}" Are you sure you want to delete it? This action cannot be undone.`);
       if (!confirmDelete) return;
 
       try {
@@ -338,7 +343,7 @@ function renderNotesList(docs) {
         if (activeNoteId === noteId) {
           activeNoteId = null;
           activeNoteText = "";
-          activeNoteTitleEl.textContent = "Koi note select karo ya naya save karo";
+          activeNoteTitleEl.textContent = "Select a note or save a new one.";
           noteContentBox.classList.add("hidden");
           simplifyBtn.disabled = true;
           quizBtn.disabled = true;
@@ -346,7 +351,7 @@ function renderNotesList(docs) {
           quizResult.classList.add("hidden");
         }
       } catch (error) {
-        alert("Delete karte waqt error: " + error.message);
+        alert("An error occurred while deleting: " + error.message);
       }
     });
 
@@ -405,13 +410,13 @@ simplifyBtn.addEventListener("click", async () => {
 
     const data = await res.json();
 
-    if (!res.ok) throw new Error(data.error || "Kuch masla ho gaya");
+    if (!res.ok) throw new Error(data.error || "Something went wrong");
 
     simplifiedText.textContent = data.simplified;
     simplifiedResult.classList.remove("hidden");
     saveSimplifiedStatus.textContent = ""; // purana status message clear karna
   } catch (error) {
-    alert("Error: " + error.message + "\n\nKya backend server (npm start) chal raha hai?");
+    alert("Error: " + error.message + "\n\nIs the backend server (npm start) running?");
   } finally {
     aiLoading.classList.add("hidden");
   }
@@ -420,7 +425,7 @@ simplifyBtn.addEventListener("click", async () => {
 // Simplified version ko ek naye, alag note k tor pe save karna
 // (taake asal note bhi mehfooz rahe, aur easy-wording wala version bhi alag se mil jaye)
 saveSimplifiedBtn.addEventListener("click", async () => {
-  saveSimplifiedStatus.textContent = "Save ho raha hai...";
+  saveSimplifiedStatus.textContent = "Saving...";
 
   try {
     await addDoc(collection(db, "notes"), {
@@ -430,7 +435,7 @@ saveSimplifiedBtn.addEventListener("click", async () => {
       createdAt: serverTimestamp(),
     });
 
-    saveSimplifiedStatus.textContent = "✅ Naya note save ho gaya! 'My Saved Notes' mein dekho.";
+    saveSimplifiedStatus.textContent = "✅ New note saved! Check it in 'My Saved Notes'.";
     setTimeout(() => (saveSimplifiedStatus.textContent = ""), 3000);
   } catch (error) {
     saveSimplifiedStatus.textContent = "❌ Error: " + error.message;
@@ -458,13 +463,13 @@ quizBtn.addEventListener("click", async () => {
 
     const data = await res.json();
 
-    if (!res.ok) throw new Error(data.error || "Kuch masla ho gaya");
+    if (!res.ok) throw new Error(data.error || "Something went wrong");
 
     currentQuizData = data.quiz;
     renderQuiz(currentQuizData, currentQuizType);
     quizResult.classList.remove("hidden");
   } catch (error) {
-    alert("Error: " + error.message + "\n\nKya backend server (npm start) chal raha hai?");
+    alert("Error: " + error.message + "\n\nIs the backend server (npm start) running?");
   } finally {
     aiLoading.classList.add("hidden");
   }
@@ -491,7 +496,7 @@ function renderQuiz(quiz, type) {
       const textarea = document.createElement("textarea");
       textarea.className = "short-answer-input";
       textarea.rows = 2;
-      textarea.placeholder = "Apna jawab yahan likho...";
+      textarea.placeholder = "Write your answer here...";
       textarea.dataset.index = index;
       qDiv.appendChild(textarea);
 
@@ -576,7 +581,7 @@ function checkMcqAnswers() {
 // Short-answer quiz ko AI se grade karwana
 async function checkShortAnswers() {
   checkQuizBtn.disabled = true;
-  checkQuizBtn.textContent = "AI check kar raha hai...";
+  checkQuizBtn.textContent = "Checking...";
 
   // Har question k liye student ka jawab uthana
   const items = currentQuizData.map((q, index) => {
@@ -596,7 +601,7 @@ async function checkShortAnswers() {
     });
 
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Grading fail ho gayi");
+    if (!res.ok) throw new Error(data.error || "Grading failed.");
 
     let correctCount = 0;
 
@@ -612,12 +617,12 @@ async function checkShortAnswers() {
       if (result.isCorrect) {
         correctCount++;
         feedbackDiv.innerHTML = `
-          <span class="feedback-label">✅ Sahi Jawab!</span>
+          <span class="feedback-label">✅ Correct Answer!</span>
           ${escapeHtml(result.correctAnswer)}
         `;
       } else {
         feedbackDiv.innerHTML = `
-          <span class="feedback-label">❌ Ghalat / Adhoora — Sahi Jawab:</span>
+          <span class="feedback-label">❌ Incorrect / Incomplete — Correct Answer:</span>
           ${escapeHtml(result.correctAnswer)}
         `;
       }
@@ -627,7 +632,7 @@ async function checkShortAnswers() {
 
     quizScore.textContent = `Score: ${correctCount} / ${currentQuizData.length}`;
   } catch (error) {
-    alert("Error: " + error.message + "\n\nKya backend server (npm start) chal raha hai?");
+    alert("Error: " + error.message + "\n\nIs the backend server (npm start) running?");
   } finally {
     checkQuizBtn.disabled = false;
     checkQuizBtn.textContent = "Check My Answers";

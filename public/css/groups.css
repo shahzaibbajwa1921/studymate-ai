@@ -94,8 +94,49 @@
   gap: 12px;
 }
 
-.msg {
+/* ===== MESSAGE WRAPPER (delete button k liye zaroori hai) ===== */
+.msg-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
   max-width: 75%;
+}
+
+.msg-wrapper.ai-align,
+.msg-wrapper.note-align {
+  align-self: stretch;
+  max-width: 100%;
+}
+
+.msg-wrapper.own-align {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.msg-wrapper.user-align {
+  align-self: flex-start;
+}
+
+.msg-delete-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  opacity: 0;
+  padding: 4px;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+  align-self: center;
+}
+.msg-wrapper:hover .msg-delete-btn {
+  opacity: 0.6;
+}
+.msg-delete-btn:hover {
+  opacity: 1 !important;
+}
+
+.msg {
+  max-width: 100%;
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 14px;
@@ -110,29 +151,27 @@
 }
 
 .msg.user-msg {
-  align-self: flex-start;
   background: var(--paper);
   border: 1px solid var(--paper-line);
 }
 
 .msg.own-msg {
-  align-self: flex-end;
   background: #FFF6E6;
   border: 1px solid var(--marker-amber);
 }
 
 .msg.ai-msg {
-  align-self: stretch;
   background: #EFEAFB;
   border: 1px solid #C9BEF0;
+  width: 100%;
 }
 
 .msg.ai-msg .msg-sender { color: #6A4FB8; }
 
 .msg.note-msg {
-  align-self: stretch;
   background: #E4F3E9;
   border: 1px solid var(--marker-teal);
+  width: 100%;
 }
 
 .msg.note-msg .note-title { font-weight: 700; margin-bottom: 4px; }

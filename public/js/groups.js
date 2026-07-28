@@ -88,6 +88,11 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
+  if (!user.emailVerified) {
+    window.location.href = "verify-email.html";
+    return;
+  }
+
   currentUser = user;
   userEmailEl.textContent = user.email;
 
@@ -134,7 +139,7 @@ logoutBtn.addEventListener("click", async () => {
 createGroupBtn.addEventListener("click", async () => {
   const name = newGroupNameInput.value.trim();
   if (!name) {
-    groupStatus.textContent = "Group ka naam likho.";
+    groupStatus.textContent = "Enter the group name.";
     return;
   }
 
@@ -150,7 +155,7 @@ createGroupBtn.addEventListener("click", async () => {
       createdAt: serverTimestamp(),
     });
 
-    groupStatus.textContent = `✅ Group ban gaya! Code: ${code}`;
+    groupStatus.textContent = `✅ Group created successfully! Code: ${code}`;
     newGroupNameInput.value = "";
   } catch (error) {
     groupStatus.textContent = "Error: " + error.message;
@@ -174,7 +179,7 @@ joinGroupBtn.addEventListener("click", async () => {
   const code = joinGroupCodeInput.value.trim().toUpperCase();
 
   if (!name || !code) {
-    groupStatus.textContent = "Group ka naam aur code dono likhna zaroori hai.";
+    groupStatus.textContent = "Both the group name and code are required.";
     return;
   }
 
@@ -187,7 +192,7 @@ joinGroupBtn.addEventListener("click", async () => {
     const snapshot = await getDocs(q);
 
     if (snapshot.empty) {
-      groupStatus.textContent = "❌ Naam ya code galat hai — dono match nahi hue.";
+      groupStatus.textContent = "❌ Invalid name or code — they don't match.";
       return;
     }
 
@@ -197,7 +202,7 @@ joinGroupBtn.addEventListener("click", async () => {
       members: arrayUnion(currentUser.uid),
     });
 
-    groupStatus.textContent = `✅ "${groupDoc.data().name}" join kar liya!`;
+    groupStatus.textContent = `✅ "${groupDoc.data().name}" Joined successfully!`;
     joinGroupNameInput.value = "";
     joinGroupCodeInput.value = "";
   } catch (error) {
@@ -210,7 +215,7 @@ joinGroupBtn.addEventListener("click", async () => {
 // ============================================
 function renderGroupsList(docs) {
   if (docs.length === 0) {
-    groupsListEl.innerHTML = `<p class="empty-text">Abhi tak koi group nahi.</p>`;
+    groupsListEl.innerHTML = `<p class="empty-text">No groups yet.</p>`;
     return;
   }
 
@@ -268,7 +273,7 @@ function openGroup(groupId, groupName) {
   unsubscribeActiveGroup = onSnapshot(doc(db, "groups", groupId), (docSnap) => {
     if (!docSnap.exists()) {
       // Group delete ho chuka hai
-      alert("Ye group delete ho chuka hai.");
+      alert("This group has been deleted.");
       resetChatToEmpty();
       return;
     }
@@ -277,7 +282,7 @@ function openGroup(groupId, groupName) {
 
     if (!data.members.includes(currentUser.uid)) {
       // Humein kisi ne group se remove kar diya hai
-      alert("Tumhe is group se remove kar diya gaya hai.");
+      alert("You have been removed from this group.");
       resetChatToEmpty();
       return;
     }
@@ -316,29 +321,66 @@ function renderMessages(docs) {
 
   docs.forEach((docSnap) => {
     const msg = docSnap.data();
+    const msgId = docSnap.id;
     const div = document.createElement("div");
+    div.className = "msg-wrapper";
 
     if (msg.type === "ai") {
-      div.className = "msg ai-msg";
-      div.innerHTML = `<div class="msg-sender">🤖 AI</div><div>${escapeHtml(msg.text)}</div>`;
-    } else if (msg.type === "note") {
-      div.className = "msg note-msg";
+      div.classList.add("ai-align");
       div.innerHTML = `
-        <div class="msg-sender">${escapeHtml(msg.senderName)} shared a note</div>
-        <div class="note-title">📎 ${escapeHtml(msg.noteTitle)}</div>
-        <div class="note-text">${escapeHtml(msg.text)}</div>
+        <div class="msg ai-msg">
+          <div class="msg-sender">🤖 AI</div><div>${escapeHtml(msg.text)}</div>
+        </div>
+      `;
+    } else if (msg.type === "note") {
+      div.classList.add("ai-align");
+      div.innerHTML = `
+        <div class="msg note-msg">
+          <div class="msg-sender">${escapeHtml(msg.senderName)} shared a note</div>
+          <div class="note-title">📎 ${escapeHtml(msg.noteTitle)}</div>
+          <div class="note-text">${escapeHtml(msg.text)}</div>
+        </div>
       `;
     } else {
       // Normal user message - senderName ab hamesha "Full Name" hoti hai (email nahi)
       const isOwn = msg.senderUid === currentUser.uid;
-      div.className = "msg user-msg" + (isOwn ? " own-msg" : "");
-      div.innerHTML = `<div class="msg-sender">${escapeHtml(msg.senderName)}</div><div>${escapeHtml(msg.text)}</div>`;
+      div.classList.add(isOwn ? "own-align" : "user-align");
+      div.innerHTML = `
+        <div class="msg user-msg${isOwn ? " own-msg" : ""}">
+          <div class="msg-sender">${escapeHtml(msg.senderName)}</div><div>${escapeHtml(msg.text)}</div>
+        </div>
+      `;
+    }
+
+    // Delete button sirf 2 logon ko dikhta hai: message bhejne wala khud, ya group admin
+    const canDelete =
+      (msg.senderUid && msg.senderUid === currentUser.uid) || isCurrentUserAdmin();
+
+    if (canDelete) {
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "msg-delete-btn";
+      deleteBtn.title = "Message delete karo";
+      deleteBtn.textContent = "🗑️";
+      deleteBtn.addEventListener("click", () => deleteMessage(msgId));
+      div.appendChild(deleteBtn);
     }
 
     messagesContainer.appendChild(div);
   });
 
   messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+// Message delete karna
+async function deleteMessage(msgId) {
+  const confirmDelete = confirm("Are you sure you want to delete this message?");
+  if (!confirmDelete) return;
+
+  try {
+    await deleteDoc(doc(db, "groups", activeGroupId, "messages", msgId));
+  } catch (error) {
+    alert("Delete karte waqt error: " + error.message);
+  }
 }
 
 // ============================================
@@ -381,7 +423,7 @@ async function sendMessage() {
         createdAt: serverTimestamp(),
       });
     } catch (error) {
-      alert("AI Error: " + error.message + "\n\nKya backend (npm start) chal raha hai?");
+      alert("AI Error: " + error.message + "\n\nIs the backend server (npm start) running?");
     }
   }
 }
@@ -391,7 +433,7 @@ async function sendMessage() {
 // ============================================
 shareNoteBtn.addEventListener("click", () => {
   if (myNotes.length === 0) {
-    shareNoteList.innerHTML = `<p class="empty-text">Tumhare paas koi saved note nahi hai. Pehle "My Notes" mein note save karo.</p>`;
+    shareNoteList.innerHTML = `<p class="empty-text">You don't have any saved notes yet. Save a note in "My Notes" first.</p>`;
   } else {
     shareNoteList.innerHTML = "";
     myNotes.forEach((note) => {
@@ -453,7 +495,7 @@ async function renderMembersModal() {
   deleteGroupBtn.classList.toggle("hidden", !isAdmin);
 
   // Har member ka naam nikalna (agar cache mein nahi hai to Firestore se fetch karna)
-  membersListEl.innerHTML = `<p class="empty-text">Load ho raha hai...</p>`;
+  membersListEl.innerHTML = `<p class="empty-text">Loading...</p>`;
 
   const members = activeGroupData.members;
   const admins = activeGroupData.admins || [];
@@ -491,7 +533,7 @@ async function renderMembersModal() {
 
     row.innerHTML = `
       <div class="member-name-wrap">
-        <span class="member-name">${escapeHtml(nameCache[uid])}${isSelf ? " (Tum)" : ""}</span>
+        <span class="member-name">${escapeHtml(nameCache[uid])}${isSelf ? " (You)" : ""}</span>
         ${isThisAdmin ? '<span class="admin-badge">Admin</span>' : ""}
       </div>
       <div class="member-actions">${actionsHtml}</div>
@@ -534,7 +576,7 @@ async function removeMember(uid) {
   if (!isCurrentUserAdmin()) return;
 
   const name = nameCache[uid] || "is member";
-  const confirmRemove = confirm(`Kya tum ${name} ko group se remove karna chahte ho?`);
+  const confirmRemove = confirm(`Are you sure you want to remove ${name} from the group?`);
   if (!confirmRemove) return;
 
   try {
@@ -554,7 +596,7 @@ async function removeMember(uid) {
 regenerateCodeBtn.addEventListener("click", async () => {
   if (!isCurrentUserAdmin()) return;
 
-  const confirmRegenerate = confirm("Naya code banane se purana code kaam karna band kar dega. Continue karein?");
+  const confirmRegenerate = confirm("Generating a new code will invalidate the current one. Do you want to continue?");
   if (!confirmRegenerate) return;
 
   const newCode = generateGroupCode();
@@ -580,18 +622,18 @@ leaveGroupBtn.addEventListener("click", async () => {
   // Agar akela member hai (aur admin bhi), to "leave" ka koi matlab nahi -
   // usay "Delete Group" use karna chahiye
   if (totalMembers === 1) {
-    alert("Tum group k akele member ho. Group chhodne k liye 'Delete Group' use karo.");
+    alert("You're the only member of this group. To leave it, use 'Delete Group'.");
     return;
   }
 
   // Agar sirf ek admin hai aur wahi leave karna chahta hai, to pehle kisi
   // aur ko admin banana zaroori hai
   if (isAdmin && totalAdmins === 1) {
-    alert("Tum group k akele admin ho. Leave karne se pehle kisi aur member ko admin banao.");
+    alert("You're the only admin of this group. Before leaving, assign another member as an admin.");
     return;
   }
 
-  const confirmLeave = confirm("Kya tum is group ko chhodna chahte ho?");
+  const confirmLeave = confirm("Are you sure you want to leave this group?");
   if (!confirmLeave) return;
 
   try {
@@ -614,7 +656,7 @@ deleteGroupBtn.addEventListener("click", async () => {
   if (!isCurrentUserAdmin()) return;
 
   const confirmDelete = confirm(
-    `Kya tum "${activeGroupName}" poori tarah delete karna chahte ho? Saare messages aur data permanently mit jayega — ye wapas nahi ho sakta.`
+    `Are you sure you want to permanently delete "${activeGroupName}" All messages and data will be permanently deleted and cannot be recovered.`
   );
   if (!confirmDelete) return;
 
@@ -682,7 +724,7 @@ async function joinVoiceCall() {
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
-    alert("Microphone permission nahi mili: " + error.message);
+    alert("Microphone permission was not granted: " + error.message);
     return;
   }
 

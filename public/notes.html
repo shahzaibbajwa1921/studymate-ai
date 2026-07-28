@@ -39,12 +39,12 @@
         <input type="text" id="note-title" placeholder="Note title (e.g. Chapter 3 - Photosynthesis)" />
 
         <div class="upload-box">
-          <label for="file-upload" class="upload-label">📎 PDF, Word, PowerPoint ya Image upload karo (optional)</label>
+          <label for="file-upload" class="upload-label">📎 Upload a PDF, Word document, PowerPoint presentation, or image (optional)</label>
           <input type="file" id="file-upload" accept=".pdf,.docx,.pptx,image/png,image/jpeg,image/jpg" />
           <p id="upload-status" class="status-text"></p>
         </div>
 
-        <textarea id="note-text" rows="10" placeholder="Apna note yahan paste/type karo, ya upar file upload karo..."></textarea>
+        <textarea id="note-text" rows="10" placeholder="Paste or type your notes here, or upload a file above..."></textarea>
         <button id="save-note-btn" class="submit-btn">Save Note</button>
         <p id="save-status" class="status-text"></p>
       </div>
@@ -52,7 +52,7 @@
       <div class="panel">
         <h3>📚 My Saved Notes</h3>
         <div id="notes-list" class="notes-list">
-          <p class="empty-text">Koi note save nahi hua abhi tak.</p>
+          <p class="empty-text">No notes have been saved yet.</p>
         </div>
       </div>
     </div>
@@ -60,7 +60,7 @@
     <!-- RIGHT: AI actions + results -->
     <div class="right-col">
       <div class="panel">
-        <h3 id="active-note-title">Koi note select karo ya naya save karo</h3>
+        <h3 id="active-note-title">Select a note or save a new one.</h3>
 
         <div id="note-content-box" class="note-content-box hidden">
           <p id="note-content-text"></p>
@@ -77,13 +77,13 @@
         </div>
         <button id="quiz-btn" class="ai-btn full-width" disabled>🧠 Generate Quiz</button>
 
-        <div id="ai-loading" class="loading-text hidden">AI soch raha hai...</div>
+        <div id="ai-loading" class="loading-text hidden">AI is thinking...</div>
 
         <!-- Simplified result -->
         <div id="simplified-result" class="result-box hidden">
           <h4>✨ Easy Wording</h4>
           <p id="simplified-text"></p>
-          <button id="save-simplified-btn" class="submit-btn">💾 Naye Note k Tor Pe Save Karo</button>
+          <button id="save-simplified-btn" class="submit-btn">💾 Save as a New Note</button>
           <p id="save-simplified-status" class="status-text"></p>
         </div>
 

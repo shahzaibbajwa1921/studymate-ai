@@ -1,0 +1,31 @@
+/* ============================================
+   AI CHAT PAGE STYLES
+   ============================================ */
+
+.ai-chat-layout.with-sidebar {
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .ai-chat-layout.with-sidebar { grid-template-columns: 1fr; }
+}
+
+.chats-sidebar .submit-btn {
+  margin-top: 0;
+}
+
+.ai-chat-layout .chat-window {
+  height: 78vh;
+}
+
+.chat-item-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

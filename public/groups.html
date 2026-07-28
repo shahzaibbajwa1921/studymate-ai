@@ -26,15 +26,15 @@
     <!-- LEFT: group list + create/join -->
     <div class="groups-sidebar">
       <div class="panel">
-        <h3>➕ Naya Group Banao</h3>
-        <input type="text" id="new-group-name" placeholder="Group ka naam" />
+        <h3>➕ Create a New Group</h3>
+        <input type="text" id="new-group-name" placeholder="Group Name" />
         <button id="create-group-btn" class="submit-btn">Create Group</button>
       </div>
 
       <div class="panel">
-        <h3>🔑 Group Join Karo</h3>
-        <input type="text" id="join-group-name" placeholder="Group ka naam" />
-        <input type="text" id="join-group-code" placeholder="Group code paste karo" />
+        <h3>🔑 Join Group</h3>
+        <input type="text" id="join-group-name" placeholder="Group Name" />
+        <input type="text" id="join-group-code" placeholder="Paste the group code" />
         <button id="join-group-btn" class="submit-btn">Join Group</button>
       </div>
       <p id="group-status" class="status-text"></p>
@@ -42,7 +42,7 @@
       <div class="panel">
         <h3>👥 My Groups</h3>
         <div id="groups-list" class="notes-list">
-          <p class="empty-text">Abhi tak koi group nahi.</p>
+          <p class="empty-text">No groups yet.</p>
         </div>
       </div>
     </div>
@@ -50,7 +50,7 @@
     <!-- RIGHT: chat window -->
     <div class="chat-area">
       <div id="chat-empty" class="panel chat-empty">
-        <p>Left se koi group select karo, ya naya group banao.</p>
+        <p>Select a group, or create a new one.</p>
       </div>
 
       <div id="chat-window" class="chat-window hidden">
@@ -101,14 +101,14 @@
 
       <div id="group-code-section" class="group-code-section hidden">
         <span>Join Code: <strong id="modal-group-code"></strong></span>
-        <button id="regenerate-code-btn" class="nav-btn">🔄 Naya Code Banao</button>
+        <button id="regenerate-code-btn" class="nav-btn">🔄 Generate a New Code</button>
       </div>
 
       <div id="members-list" class="members-list"></div>
 
       <div class="modal-footer-actions">
-        <button id="leave-group-btn" class="call-btn leave">🚪 Group Leave Karo</button>
-        <button id="delete-group-btn" class="call-btn leave hidden">🗑️ Group Delete Karo</button>
+        <button id="leave-group-btn" class="call-btn leave">🚪 Leave Group</button>
+        <button id="delete-group-btn" class="call-btn leave hidden">🗑️ Delete Group</button>
       </div>
 
       <button id="close-members-modal-btn" class="nav-btn">Close</button>

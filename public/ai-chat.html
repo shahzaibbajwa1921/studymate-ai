@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI — Chat with AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/notes.css" />
+  <link rel="stylesheet" href="css/groups.css" />
+  <link rel="stylesheet" href="css/ai-chat.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">StudyMate <span class="highlight">AI</span></div>
+    <div class="nav-right">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="notes.html" class="nav-link">My Notes</a>
+      <a href="groups.html" class="nav-link">Group Chat</a>
+      <span id="user-email"></span>
+      <button id="logout-btn" class="nav-btn">Logout</button>
+    </div>
+  </nav>
+
+  <div class="ai-chat-layout with-sidebar">
+    <div class="chats-sidebar">
+      <div class="panel">
+        <button id="new-chat-btn" class="submit-btn">➕ New Chat</button>
+      </div>
+      <div class="panel">
+        <h3>💬 My Chats</h3>
+        <div id="chats-list" class="notes-list">
+          <p class="empty-text">No chats have been saved yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-window">
+      <div class="chat-header">
+        <h3 id="chat-title">🤖 Chat with AI</h3>
+      </div>
+
+      <div id="messages-container" class="messages-container">
+        <div class="msg ai-msg">
+          <div class="msg-sender">🤖 AI</div>
+          <div>Assalam-o-Alaikum! I'm your study assistant. Ask me anything—whether you need an explanation of a topic or help understanding a concept.</div>
+        </div>
+      </div>
+
+      <div id="ai-typing" class="loading-text hidden" style="padding: 0 20px;">Typing...</div>
+
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Type your question..." />
+        <button id="send-btn" class="submit-btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/ai-chat.js"></script>
+</body>
+</html>

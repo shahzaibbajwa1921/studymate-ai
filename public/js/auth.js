@@ -10,6 +10,8 @@ import { auth, db } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword, // naya account banane k liye
   signInWithEmailAndPassword,      // existing account se login k liye
+  sendEmailVerification,           // verification email bhejne k liye
+  sendPasswordResetEmail,          // password reset link bhejne k liye
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // Firestore database k functions import kar rahe hain
@@ -24,11 +26,16 @@ import {
 // ============================================
 const signupForm = document.getElementById("signup-form");
 const loginForm = document.getElementById("login-form");
+const forgotPasswordForm = document.getElementById("forgot-password-form");
 const errorBox = document.getElementById("error-box");
 
 // Tabs (Login <-> Signup switch karne k liye buttons)
 const showSignupBtn = document.getElementById("show-signup");
 const showLoginBtn = document.getElementById("show-login");
+
+// Forgot password links
+const forgotPasswordLink = document.getElementById("forgot-password-link");
+const backToLoginLink = document.getElementById("back-to-login-link");
 
 // ============================================
 // STEP 2: Tabs switch karna (Login form <-> Signup form)
@@ -36,11 +43,13 @@ const showLoginBtn = document.getElementById("show-login");
 // ============================================
 showSignupBtn.addEventListener("click", () => {
   loginForm.classList.add("hidden");   // login form chupa do
+  forgotPasswordForm.classList.add("hidden");
   signupForm.classList.remove("hidden"); // signup form dikhao
 });
 
 showLoginBtn.addEventListener("click", () => {
   signupForm.classList.add("hidden");
+  forgotPasswordForm.classList.add("hidden");
   loginForm.classList.remove("hidden");
 });
 
@@ -71,8 +80,12 @@ signupForm.addEventListener("submit", async (e) => {
       createdAt: new Date().toISOString(),
     });
 
-    // Signup successful -> dashboard page pe le jao
-    window.location.href = "dashboard.html";
+    // Email verification bhejna - taake confirm ho ye email asal mein
+    // isi insaan ki hai (koi random/fake email na ho)
+    await sendEmailVerification(user);
+
+    // Dashboard ki bajaye "verify email" page pe bhejna
+    window.location.href = "verify-email.html";
   } catch (error) {
     // Agar koi error aaye (e.g. email already in use, weak password)
     errorBox.textContent = "Signup Error: " + error.message;
@@ -90,10 +103,55 @@ loginForm.addEventListener("submit", async (e) => {
   const password = document.getElementById("login-password").value;
 
   try {
-    await signInWithEmailAndPassword(auth, email, password);
-    // Login successful -> dashboard pe bhej do
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+    // Check karna ki email verify hui hai ya nahi
+    if (!userCredential.user.emailVerified) {
+      window.location.href = "verify-email.html";
+      return;
+    }
+
+    // Login successful aur verified -> dashboard pe bhej do
     window.location.href = "dashboard.html";
   } catch (error) {
     errorBox.textContent = "Login Error: " + error.message;
+  }
+});
+
+// ============================================
+// STEP 5: FORGOT PASSWORD
+// ============================================
+
+// "Password Bhool Gaye?" link -> forgot-password form dikhana
+forgotPasswordLink.addEventListener("click", () => {
+  loginForm.classList.add("hidden");
+  signupForm.classList.add("hidden");
+  forgotPasswordForm.classList.remove("hidden");
+  errorBox.textContent = "";
+});
+
+// "Login pe wapas jao" link -> login form pe wapas
+backToLoginLink.addEventListener("click", () => {
+  forgotPasswordForm.classList.add("hidden");
+  loginForm.classList.remove("hidden");
+  errorBox.textContent = "";
+});
+
+forgotPasswordForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorBox.textContent = "";
+
+  const email = document.getElementById("forgot-email").value;
+
+  try {
+    // Firebase khud email bhej deta hai jisme ek link hoga -
+    // us link pe click kar k user naya password set kar sakta hai
+    await sendPasswordResetEmail(auth, email);
+
+    errorBox.style.color = "#3E8C7A"; // green color success k liye
+    errorBox.textContent = "✅ Reset link sent! Please check your email inbox.";
+  } catch (error) {
+    errorBox.style.color = ""; // wapas normal (red) color
+    errorBox.textContent = "Error: " + error.message;
   }
 });

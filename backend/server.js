@@ -216,6 +216,40 @@ Give a clear, helpful, and concise answer in simple language.`;
 });
 
 // ============================================
+// ROUTE 5: General AI Chat (Dashboard k liye - seedha AI se baat karna)
+// Ye multi-turn hai, matlab AI ko purani baatcheet bhi yaad rehti hai
+// ============================================
+app.post("/api/chat", async (req, res) => {
+  try {
+    const { messages } = req.body; // [{ role: "user" | "ai", text: "..." }]
+
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: "Messages bhejna zaroori hai." });
+    }
+
+    // Gemini ka format thora alag hai (role: "user" ya "model"), isliye convert karna
+    const contents = messages.map((m) => ({
+      role: m.role === "ai" ? "model" : "user",
+      parts: [{ text: m.text }],
+    }));
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash",
+      contents: contents,
+      config: {
+        systemInstruction:
+          "You are StudyMate AI, a friendly and helpful study assistant for students. Keep answers clear, concise, and easy to understand.",
+      },
+    });
+
+    res.json({ answer: response.text });
+  } catch (error) {
+    console.error("Chat error:", error);
+    res.status(500).json({ error: "AI se jawab lete waqt masla aa gaya." });
+  }
+});
+
+// ============================================
 // Server ko start karna
 // ============================================
 const PORT = process.env.PORT || 3000;
